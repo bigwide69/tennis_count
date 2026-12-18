@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>테니스 이번 달 횟수</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #f4f4ef;
+    color: #111;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  main {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 16px 12px 32px;
+  }
+  h1 {
+    margin: 4px 0 16px;
+    font-size: 26px;
+    text-align: center;
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+  }
+  section {
+    background: #fff;
+    border: 2px solid #d6d6cc;
+    border-radius: 14px;
+    padding: 16px 12px;
+    margin-bottom: 14px;
+  }
+  button {
+    min-height: 48px;
+    min-width: 48px;
+    font: inherit;
+    font-size: 20px;
+    font-weight: bold;
+    border-radius: 10px;
+    border: 2px solid #0b5d3b;
+    background: #fff;
+    color: #0b5d3b;
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  /* 2. 이번 달 요약 */
+  .summary { text-align: center; }
+  .summary .this-month { font-size: 22px; font-weight: bold; }
+  .summary .big { font-size: 56px; line-height: 1.1; color: #0b5d3b; }
+  .summary .last-month { margin-top: 6px; font-size: 20px; color: #333; }
+
+  /* 3. 날짜 창 */
+  .date-box {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .date-box button { width: 100%; }
+  .date-text {
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    padding: 6px 0;
+  }
+
+  /* 4. 메모 칸과 테니스 침 버튼 */
+  label { display: block; margin-bottom: 6px; font-weight: bold; }
+  input[type="text"] {
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 18px;
+    border: 2px solid #888;
+    border-radius: 10px;
+    color: #111;
+    background: #fff;
+  }
+  .hint { font-size: 16px; color: #444; margin: 6px 0 12px; }
+  .play-button {
+    width: 100%;
+    min-height: 64px;
+    font-size: 24px;
+    background: #0b5d3b;
+    color: #fff;
+  }
+
+  /* 5. 달력 */
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .cal-head .month { font-size: 22px; font-weight: bold; }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+  }
+  .cal-grid .wd { font-weight: bold; font-size: 18px; padding: 4px 0; }
+  .cal-grid .wd.sun, .cal-grid .day.sun { color: #b3261e; }
+  .cal-grid .wd.sat, .cal-grid .day.sat { color: #1a4fb3; }
+  .cal-grid .day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1 / 1;
+    font-size: 18px;
+    border-radius: 50%;
+  }
+  .cal-grid .day.today { outline: 2px dashed #555; outline-offset: -2px; }
+  .cal-grid .day.played { background: #0b5d3b; color: #fff; font-weight: bold; }
+
+  /* 6. 월별 비교 */
+  .bars { list-style: none; margin: 0; padding: 0; }
+  .bars li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+  }
+  .bars .m { width: 52px; flex: none; font-weight: bold; }
+  .bars .bar-wrap { flex: 1; }
+  .bars .bar { height: 22px; background: #0b5d3b; border-radius: 4px; }
+  .bars .n { width: 48px; flex: none; text-align: right; font-weight: bold; }
+
+  /* 7. 최근 기록 목록 */
+  .records { list-style: none; margin: 0; padding: 0; }
+  .records li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid #ddd;
+  }
+  .records .r-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .records .r-memo { display: block; font-size: 16px; color: #444; }
+  .records button { padding: 0 14px; font-size: 18px; }
+
+  .empty { text-align: center; color: #333; padding: 8px 0; margin: 0; }
+
+  /* 8. 맨 아래 안내 */
+  .notice {
+    font-size: 16px;
+    color: #333;
+    text-align: center;
+    padding: 8px 4px 0;
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- 1. 제목 -->
+  <h1>테니스 이번 달 횟수</h1>
+
+  <!-- 2. 이번 달 요약 -->
+  <section class="summary" aria-label="이번 달 요약">
+    <div class="this-month">이번 달 <span class="big" id="this-count">0</span>번</div>
+    <div class="last-month">지난달 <span id="last-count">0</span>번</div>
+  </section>
+
+  <!-- 3. 날짜 창 -->
+  <section aria-label="날짜 고르기">
+    <div class="date-box">
+      <button type="button" id="date-up" aria-label="하루 뒤로" disabled>▲</button>
+      <div class="date-text" id="date-text">12월 18일 (금) · 오늘</div>
+      <button type="button" id="date-down" aria-label="하루 앞으로">▼</button>
+    </div>
+  </section>
+
+  <!-- 4. 메모 칸과 테니스 침 버튼 -->
+  <section aria-label="기록하기">
+    <label for="memo">메모 (선택)</label>
+    <input type="text" id="memo" maxlength="20" placeholder="예: 복식 2게임" autocomplete="off">
+    <p class="hint">20자까지 쓸 수 있어요.</p>
+    <button type="button" class="play-button" id="play">테니스 침</button>
+  </section>
+
+  <!-- 5. 달력 -->
+  <section aria-label="달력">
+    <div class="cal-head">
+      <button type="button" id="cal-prev" aria-label="지난달 보기">◀</button>
+      <span class="month" id="cal-month">2026년 12월</span>
+      <button type="button" id="cal-next" aria-label="다음 달 보기" disabled>▶</button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </section>
+
+  <!-- 6. 월별 비교 -->
+  <section aria-label="월별 비교">
+    <h2>최근 6개월</h2>
+    <p class="empty" id="bars-empty">아직 기록이 없어요</p>
+    <ul class="bars" id="bars" hidden></ul>
+  </section>
+
+  <!-- 7. 최근 기록 목록 -->
+  <section aria-label="최근 기록">
+    <h2>최근 기록</h2>
+    <p class="empty" id="records-empty">아직 기록이 없어요</p>
+    <ul class="records" id="records" hidden></ul>
+  </section>
+
+  <!-- 8. 맨 아래 안내 -->
+  <p class="notice">기록은 이 휴대폰 브라우저에만 저장돼요. 브라우저 기록을 지우거나 휴대폰을 바꾸면 기록이 사라질 수 있어요.</p>
+
+</main>
+
+<script>
+  // 지금은 화면 모양만 보여 줍니다. 기록 저장 기능은 다음 단계에서 넣습니다.
+  (function () {
+    var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+    var now = new Date();
+    var y = now.getFullYear();
+    var m = now.getMonth();      // 0부터 시작 (0 = 1월)
+    var d = now.getDate();
+
+    // 날짜 창: 오늘 날짜 표시
+    document.getElementById('date-text').textContent =
+      (m + 1) + '월 ' + d + '일 (' + WEEK[now.getDay()] + ') · 오늘';
+
+    // 달력: 이번 달
+    document.getElementById('cal-month').textContent = y + '년 ' + (m + 1) + '월';
+    var grid = document.getElementById('cal-grid');
+    var html = '';
+    for (var i = 0; i < 7; i++) {
+      var c = i === 0 ? ' sun' : (i === 6 ? ' sat' : '');
+      html += '<div class="wd' + c + '">' + WEEK[i] + '</div>';
+    }
+    var firstDay = new Date(y, m, 1).getDay();
+    var lastDate = new Date(y, m + 1, 0).getDate();
+    for (var b = 0; b < firstDay; b++) html += '<div></div>';
+    for (var day = 1; day <= lastDate; day++) {
+      var wd = (firstDay + day - 1) % 7;
+      var cls = 'day' + (wd === 0 ? ' sun' : '') + (wd === 6 ? ' sat' : '') + (day === d ? ' today' : '');
+      html += '<div class="' + cls + '">' + day + '</div>';
+    }
+    grid.innerHTML = html;
+  })();
+</script>
+</body>
+</html>
